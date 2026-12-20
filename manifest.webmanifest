@@ -1,0 +1,1 @@
+{"name":"AgentTrack","short_name":"AgentTrack","description":"Gestion et formation des équipes","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#0b1423","theme_color":"#101b2d","icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
