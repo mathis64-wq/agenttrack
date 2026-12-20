@@ -24,11 +24,9 @@ Ne créez aucun autre compte dans Authentication à la main : les comptes agents
 
 ## 3. Déployer la fonction de création de comptes
 Déployer `supabase/functions/create-agent-account/index.ts` comme fonction Edge nommée `create-agent-account`.
-Dans Supabase > Edge Functions > Secrets, ajouter le secret :
-- Nom : `SUPABASE_SERVICE_ROLE_KEY`
-- Valeur : la clé secrète service_role / secret du projet.
+La fonction utilise la variable serveur `SUPABASE_SERVICE_ROLE_KEY` fournie par Supabase. Si elle n'apparaît pas dans l'environnement de la fonction, ajouter la clé secrète du projet dans Edge Functions > Secrets sous le nom `AGENTTRACK_SERVICE_ROLE_KEY` (le code accepte aussi ce nom).
 
-**Ne jamais coller cette clé dans AgentTrack, GitHub ou une conversation.** Les variables SUPABASE_URL et SUPABASE_ANON_KEY sont fournies automatiquement par Supabase aux fonctions.
+**Ne jamais coller cette clé dans AgentTrack, GitHub ou une conversation.** Les variables serveur restent uniquement dans l'environnement Edge Functions.
 
 ## 4. Renseigner la connexion du site
 Dans le fichier `index.html` du dépôt, remplacer les deux valeurs vides en haut du script :
