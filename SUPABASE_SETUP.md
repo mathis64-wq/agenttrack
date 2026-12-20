@@ -30,12 +30,12 @@ Dans Supabase > Edge Functions > Secrets, ajouter le secret :
 
 **Ne jamais coller cette clé dans AgentTrack, GitHub ou une conversation.** Les variables SUPABASE_URL et SUPABASE_ANON_KEY sont fournies automatiquement par Supabase aux fonctions.
 
-## 4. Connexion du site
-Dans AgentTrack, les prochaines modifications du client utiliseront :
-- Project URL
-- clé publique anon / publishable
+## 4. Renseigner la connexion du site
+Dans le fichier `index.html` du dépôt, remplacer les deux valeurs vides en haut du script :
+- `SUPABASE_URL` : Project URL
+- `SUPABASE_ANON_KEY` : clé publique anon / publishable
 
-Ces deux valeurs sont destinées au navigateur. La clé service_role reste uniquement côté serveur.
+Ces deux valeurs sont destinées au navigateur. La clé service_role reste uniquement côté serveur. Une fois ces valeurs enregistrées et le site redéployé, l'écran de connexion utilisera Supabase Auth et le responsable pourra créer les comptes agents depuis l'onglet Comptes.
 
 ## Important
-Les fichiers d'infrastructure préparent la base sécurisée et la création des comptes. La connexion multi-téléphone n'est pas encore activée dans le site tant que le client AgentTrack n'a pas été raccordé au projet Supabase et que le compte responsable n'a pas été initialisé.
+Le dépôt contient le schéma SQL, la fonction Edge de création des comptes et le raccordement du formulaire de connexion / création de comptes à Supabase. Il faut encore créer le projet, initialiser le compte responsable, déployer la fonction, renseigner l'URL et la clé publique, puis redéployer le site. Les autres données de l'application (tâches, résultats, progression et notes) sont encore stockées localement : leur synchronisation entre téléphones sera une étape distincte.
