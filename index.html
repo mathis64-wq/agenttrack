@@ -31,6 +31,7 @@ const ADMIN_SEED={username:'LESAGEM',name:'Responsable',role:'manager',salt:'t/x
 let activeAccount=null;
 function b64bytes(s){return Uint8Array.from(atob(s),x=>x.charCodeAt(0))}
 function bytes64(b){return btoa(String.fromCharCode(...new Uint8Array(b)))}
+function readJSON(key,fallback){try{const value=JSON.parse(localStorage.getItem(key)??'null');return value===null?fallback:value}catch(error){console.warn('Donnée locale illisible :',key);return fallback}}
 async function passwordHash(password,saltB64,iterations=200000){const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:b64bytes(saltB64),iterations,hash:'SHA-256'},material,256);return bytes64(bits)}
 function getAccounts(){let list;try{list=JSON.parse(localStorage.getItem(ACCOUNT_KEY)||'null')}catch(error){list=null}if(!Array.isArray(list)){list=[ADMIN_SEED];localStorage.setItem(ACCOUNT_KEY,JSON.stringify(list))}if(!list.some(a=>a.username==='LESAGEM')){list.unshift(ADMIN_SEED);localStorage.setItem(ACCOUNT_KEY,JSON.stringify(list))}return list}
 function setAccounts(list){localStorage.setItem(ACCOUNT_KEY,JSON.stringify(list))}
@@ -43,16 +44,16 @@ function removeAgentAccount(username){if(activeAccount?.role!=='manager'){alert(
 const priorRender=render;render=function(){priorRender();renderAccounts();};
 
 const legacyDefaultAgents=Array.from({length:10},(_,i)=>'Agent '+String(i+1).padStart(2,'0'));
-let agents=JSON.parse(localStorage.getItem('at_agents')||'null');
+let agents=readJSON('at_agents',null);
 if(!Array.isArray(agents))agents=[];
 else agents=agents.filter(a=>!(legacyDefaultAgents.includes(a.name)&&Number(a.progress||0)===0&&(!a.role||a.role==='Agent'||a.role==='Chef d’équipe')));
 localStorage.setItem('at_agents',JSON.stringify(agents));
-let notes=JSON.parse(localStorage.getItem('at_notes')||'[]'),done=JSON.parse(localStorage.getItem('at_done')||'[]');
-let trainingDone=JSON.parse(localStorage.getItem('at_training_done')||'{}');if(!trainingDone||typeof trainingDone!=='object'||Array.isArray(trainingDone))trainingDone={};
-let tasks=JSON.parse(localStorage.getItem('at_tasks_v1')||'[]'),editingTaskId=null;
-let scenarioDone=JSON.parse(localStorage.getItem('at_scenario_done')||'{}'),currentScenarioAgent=0;
-let examResults=JSON.parse(localStorage.getItem('at_exam_results')||'[]');
-let customQcms=JSON.parse(localStorage.getItem('at_custom_qcms')||'[]'),editingQcmId=null;
+let notes=readJSON('at_notes',[]),done=readJSON('at_done',[]);
+let trainingDone=readJSON('at_training_done',{});if(!trainingDone||typeof trainingDone!=='object'||Array.isArray(trainingDone))trainingDone={};
+let tasks=readJSON('at_tasks_v1',[]),editingTaskId=null;
+let scenarioDone=readJSON('at_scenario_done',{}),currentScenarioAgent=0;
+let examResults=readJSON('at_exam_results',[]);
+let customQcms=readJSON('at_custom_qcms',[]),editingQcmId=null;
 const trainings=[
 ['Cadre professionnel et posture','Rappels sur les missions, les limites d’intervention, la communication et la déontologie.','Fondamentaux'],
 ['Communication et gestion des conflits','Écoute active, posture calme, désescalade verbale et transmission des informations.','Relationnel'],
