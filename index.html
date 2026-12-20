@@ -57,5 +57,18 @@ function playScenario(i){let s=scenarios[i],box=document.getElementById('scenari
 function answerScenario(i,j){let s=scenarios[i],f=document.getElementById('feedback'),agentIndex=Number(document.getElementById('scenarioAgent').value),agent=agents[agentIndex],key=agent.name;let ok=j===s.correct;if(ok){scenarioDone[key]=scenarioDone[key]||[];if(!scenarioDone[key].includes(i)){scenarioDone[key].push(i);agent.progress=Math.min(100,Math.round((scenarioDone[key].length/scenarios.length)*100));}}f.innerHTML='<div class="feedback"><strong>'+(ok?'Bonne réponse !':'Pas tout à fait.')+'</strong><p>'+s.why+'</p>'+(ok?'<p><strong>Progression de '+esc(agent.name)+' : '+agent.progress+'%</strong> — mise à jour automatiquement.</p>':'')+'<button class="btn secondary" onclick="render();document.getElementById(\'scenarioPlay\').classList.add(\'hidden\')">Terminer</button></div>';persist();document.getElementById('statDone').textContent=Object.values(scenarioDone).reduce((n,list)=>n+list.length,0)}
 function saveNote(){let t=document.getElementById('noteText').value.trim();if(!t){alert('Saisissez une observation.');return}notes.push({agent:document.getElementById('noteAgent').value,text:t,date:new Date().toLocaleString('fr-FR')});document.getElementById('noteText').value='';render()}
 document.getElementById('today').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});render();
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator){
+  let refreshing=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(refreshing)return;
+    refreshing=true;
+    window.location.reload();
+  });
+  window.addEventListener('load',async()=>{
+    try{
+      const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+      await registration.update();
+    }catch(error){console.warn('Mise à jour AgentTrack indisponible',error);}
+  });
+}
 </script></body></html>
