@@ -11,42 +11,17 @@ create table if not exists public.profiles (
 
 alter table public.profiles enable row level security;
 
+-- Un utilisateur ne peut lire que son propre profil.
+-- Les opérations administratives passent exclusivement par la fonction Edge
+-- qui utilise la clé service_role conservée côté serveur.
 drop policy if exists "profile read self or manager" on public.profiles;
-create policy "profile read self or manager"
-on public.profiles for select to authenticated
-using (
-  id = auth.uid()
-  or exists (
-    select 1 from public.profiles me
-    where me.id = auth.uid() and me.role = 'manager'
-  )
-);
-
+drop policy if exists "profile read self" on public.profiles;
 drop policy if exists "manager inserts profiles" on public.profiles;
-create policy "manager inserts profiles"
-on public.profiles for insert to authenticated
-with check (
-  exists (
-    select 1 from public.profiles me
-    where me.id = auth.uid() and me.role = 'manager'
-  )
-);
-
 drop policy if exists "manager updates profiles" on public.profiles;
-create policy "manager updates profiles"
-on public.profiles for update to authenticated
-using (
-  exists (
-    select 1 from public.profiles me
-    where me.id = auth.uid() and me.role = 'manager'
-  )
-)
-with check (
-  exists (
-    select 1 from public.profiles me
-    where me.id = auth.uid() and me.role = 'manager'
-  )
-);
 
--- Les comptes sont créés par la fonction Edge create-agent-account.
+create policy "profile read self"
+on public.profiles for select to authenticated
+using (id = auth.uid());
+
+-- Les comptes agents sont créés par create-agent-account.
 -- Aucun compte agent n'est créé automatiquement.
